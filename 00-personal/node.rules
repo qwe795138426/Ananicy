@@ -1,0 +1,3 @@
+{"name": "npm", "type": "BG_CPUIO"}
+{"name": "yarn", "type": "BG_CPUIO"}
+{"name": "pnpm", "type": "BG_CPUIO"}

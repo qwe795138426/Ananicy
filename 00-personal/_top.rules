@@ -1,0 +1,10 @@
+{ "name": "top", "type": "BG_CPUIO" }
+{ "name": "qtop", "type": "BG_CPUIO" }
+{ "name": "itop", "type": "BG_CPUIO" }
+{ "name": "iotop", "type": "BG_CPUIO" }
+{ "name": "ctop", "type": "BG_CPUIO" }
+{ "name": "virt-top", "type": "BG_CPUIO" }
+{ "name": "radeontop", "type": "BG_CPUIO" }
+{ "name": "iftop", "type": "BG_CPUIO" }
+{ "name": "powertop", "type": "BG_CPUIO" }
+{ "name": "nmon", "type": "BG_CPUIO" } 

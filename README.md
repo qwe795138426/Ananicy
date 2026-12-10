@@ -1,109 +1,50 @@
-# Ananicy
+# Ananicy 个人规则（ananicy-cpp）
 
-## Description
-Ananicy (ANother Auto NICe daemon) — is a shell daemon created to manage processes' [IO](http://linux.die.net/man/1/ionice) and [CPU](http://linux.die.net/man/1/nice) priorities, with community-driven set of rules for popular applications (anyone may add their own rule via github's [pull request](https://help.github.com/articles/using-pull-requests/) mechanism). It's mainly for desktop usage.
+原上游 [Nefelim4ag/Ananicy](https://github.com/Nefelim4ag/Ananicy) 已于 2023-03 归档。
+本仓库已迁移到它的继承方案，作为我个人的 ananicy-cpp 规则仓库继续维护：
 
-I just wanted a tool for auto set programs nice in my system, i.e.:
-* Why do I get lag, while compiling kernel and playing games?
-* Why does dropbox client eat all my IO?
-* Why does torrent/dc client make my laptop run slower?
-* ...
+- **守护进程**：[ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp/)（C++ 重写，drop-in 兼容原规则，千字节级内存占用）
+- **规则基座**：[CachyOS/ananicy-rules](https://github.com/CachyOS/ananicy-rules)（社区维护、活跃更新，Arch `ananicy-rules-git` 与多个 Gentoo overlay 均使用它）
+- **个人规则**：`00-personal/`（480 条，CachyOS 基座中没有的条目）与 `00-zz-personal.types`（6 个个人类型定义）
 
-Use ananicy to fix these problems!
+## 结构与加载顺序
 
-## Versions
-```
-X.Y.Z where
-X - Major version,
-Y - Script version - reset on each major update
-Z - Rules version - reset on each script update
-```
-Read more about semantic versioning [here](http://semver.org/)
-
-## Installation
-To use ananicy you must have systemd installed.
-If you use openrc, please copy the ananicy.initd to `/etc/init.d` and enable it 
-
-You can install ananicy manually by:
-```
-$ git clone https://github.com/Nefelim4ag/Ananicy.git /tmp/ananicy
-$ cd /tmp/ananicy
-$ sudo make install
-```
-* ![logo](http://www.monitorix.org/imgs/archlinux.png "arch logo") Arch: [AUR/ananicy-git](https://aur.archlinux.org/packages/ananicy-git).
-* Debian/Ubuntu: use [package.sh](https://raw.githubusercontent.com/Nefelim4ag/Ananicy/master/package.sh) in repo
-```
-$ git clone https://github.com/Nefelim4ag/Ananicy.git
-$ ./Ananicy/package.sh debian
-$ sudo dpkg -i ./Ananicy/ananicy-*.deb
-```
-
-Enable
-```
-$ sudo systemctl enable ananicy
-$ sudo systemctl start ananicy
-```
-## Configuration
-Rules files should be placed under `/etc/ananicy.d/` directory and have `*.rules` extension.
-Inside .rules file every process is described on a separate line. General syntax is described below:
+ananicy-cpp 按字典序加载 `/etc/ananicy.d` 下的规则，后加载的覆盖先加载的：
 
 ```
-{ "name": "gcc", "type": "Heavy_CPU", "nice": 19, "ioclass": "best-effort", "ionice": 7, "cgroup": "cpu90" }
+/etc/ananicy.d/
+├── 00-default/            # CachyOS 基座（原样保留，便于同步）
+├── 00-personal/           # 个人规则，最后加载，覆盖/补充基座
+├── 00-types.types         # CachyOS 类型定义
+├── 00-zz-personal.types   # 个人类型定义（TODO 标记类型等）
+├── 00-cgroups.cgroups
+└── ananicy.conf
 ```
 
-All fields except `name` are optional.
+## 安装
 
-`name` used for match processes by exec bin name
-```
-~ basename $(sudo realpath /proc/1/exe)
-systemd
-```
-
-Currently matching by other things is not supported.
-
-You can check what Ananicy sees, by:
-```
-ananicy dump proc
+```sh
+make install        # 复制全部规则（含 00-personal）到 /etc/ananicy.d/
+systemctl enable --now ananicy-cpp
 ```
 
-Ananicy loads all rules in ram while starting, so to apply rules, you must restart the service.
+## 维护个人规则
 
-Available ionice values:
-```
-$ man ionice
-```
+- 只在 `00-personal/` 添加基座中没有的进程（lint 强制全库 `name` 唯一）。
+- 同名进程的优先级调整以 CachyOS 基座为准；2022 年对基座同名规则的 13 处旧调整已在迁移时让位，详见迁移提交。
+- 与 CachyOS 语义冲突的旧定义（如 `Service`）沿用基座定义。
+- `TODO` 类型是上游遗留的标记类型，表示该规则尚待调优。
 
-## Simple rules for writing rules
-CFQ IO Scheduller also uses `nice` for internal scheduling, so it's mean processes with same IO class and IO priority, but with different nicceness will take advantages of `nice` also for IO.
+## 校验
 
-1. Avoid changing `nice` of system wide process like initrd.
-2. Please try to use full process name (or name with `^$` symbols like `NAME=^full_name$`)
-3. When writing rule - try to only use `nice`, it must be enough in most cases.
-4. Don't try set to high priority! Niceness can fix some performance problems, but can't give you more.
-Example: pulseaudio uses `nice` -11 by default, if you set other cpu hungry task, with `nice` {-20..-12} you can catch a sound glitches.
-5. For CPU hungry backround task like compiling, just use `NICE=19`.
-
-About IO priority:
-
-1. It's useful to use `{"ioclass": "idle"}` for IO hungry background tasks like: file indexers, Cloud Clients, Backups and etc.
-2. It's not cool to set realtime to all tasks. The RT scheduling class is given first access to the disk, regardless of what else is going on in the system.  Thus the RT class needs to be used with some care, as it can starve other processes. So try to use ioclass first.
-
-## Debugging
-Get ananicy output with journalctl:
-```
-$ journalctl -efu ananicy.service
+```sh
+make lint           # fastjsonschema + 重复名检查，CI 同步执行
 ```
 
-### Missing `schedtool`
-If you see this error in the output
-```
-Jan 24 09:44:18 tony-dev ananicy[13783]: ERRO: Missing schedtool! Abort!
-```
-Fix it in Ubuntu with
-```
-sudo apt install schedtool
-```
+## 致谢与许可
 
-### Submitting new rules
+- [Nefelim4ag](https://github.com/Nefelim4ag) — 原始 Ananicy 及规则
+- [CachyOS 团队与社区](https://github.com/CachyOS/ananicy-rules) — 规则基座
+- [ananicy-cpp](https://gitlab.com/ananicy-cpp/ananicy-cpp/) — C++ 守护进程
 
-Please use pull request, thanks
+整个仓库遵循 GPL-3.0。

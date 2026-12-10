@@ -1,0 +1,2 @@
+{ "name": "updatedb", "type": "BG_CPUIO" }
+{ "name": "updatedb.findutils", "type": "BG_CPUIO" }

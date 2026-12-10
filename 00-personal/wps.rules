@@ -1,0 +1,4 @@
+{"name": "wps", "ioclass": "best-effort", "ionice": 7, "nice": -3, "type": "Doc-View"}
+{"name": "wpp", "ioclass": "best-effort", "ionice": 7, "nice": -3, "type": "Doc-View"}
+{"name": "wpscloudsvr", "type": "BG_CPUIO", "nice": -15}
+{"name": "wpspdf", "type": "Doc-View", "ioclass": "best-effort", "ionice": 7, "nice": -3}

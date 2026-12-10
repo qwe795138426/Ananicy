@@ -1,0 +1,7 @@
+{"name": "animate", "type": "Heavy_CPU"}
+{"name": "composite", "type": "Heavy_CPU"}
+{"name": "conjure", "type": "Heavy_CPU"}
+{"name": "import", "type": "Heavy_CPU"}
+{"name": "mogrify", "type": "Heavy_CPU"}
+{"name": "identify", "type": "Heavy_CPU"}
+{"name": "display", "type": "Image-View"}

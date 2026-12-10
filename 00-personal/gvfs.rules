@@ -1,0 +1,2 @@
+{ "name": "gvfsd-udisks2-volume-monitor", "type": "BG_CPUIO", "nice": -10 }
+{ "name": "gvfsd-goa-volume-monitor", "type": "BG_CPUIO", "nice": -10 }

@@ -1,0 +1,4 @@
+{"name": "systemd-journald", "type": "BG_CPUIO"}
+{"name": "systemd-cryptenroll", "type": "BG_CPUIO"}
+{"name": "systemd-dissect", "type": "BG_CPUIO"}
+{"name": "systemd-nspawn", "type": "Container"}

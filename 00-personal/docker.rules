@@ -1,0 +1,9 @@
+{ "name": "docker", "type": "Container" }
+{ "name": "dnet", "type": "Container" }
+{ "name": "docket-init", "type": "Container" }
+{ "name": "docker-proxy", "type": "Container" }
+{ "name": "dockerd", "type": "Container" }
+{ "name": "ovrouter", "type": "Container" }
+{ "name": "docker-compose", "type": "Container" }
+{ "name": "docker-registry", "type": "BG_CPUIO" }
+{ "name": "containerd", "type": "Container" }

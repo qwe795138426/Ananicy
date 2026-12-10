@@ -1,0 +1,16 @@
+# Personal type definitions kept after migration from the archived Nefelim4ag/Ananicy
+# Loaded after CachyOS 00-types.types (sorted later); types defined there take precedence.
+# 'TODO' is the upstream marker type for rules that still need proper tuning
+# (tumblerd in CachyOS uses it but the type was dropped from their types file).
+
+{"type": "RT_AV", "ioclass": "realtime", "nice": -11, "sched": "rr"}
+
+{"type": "Service_RT", "nice": -5, "ioclass": "realtime"}
+
+{"type": "Essential", "nice": -10, "ioclass": "realtime", "oom_score_adj": -1000}
+
+{"type": "Container", "nice": 5, "ioclass": "best-effort", "ionice": 5}
+
+{"type": "Virtual_Machine", "nice": 5, "ioclass": "best-effort", "ionice": 5}
+
+{ "type": "TODO", "nice": 0 }

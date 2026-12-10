@@ -1,0 +1,2 @@
+{ "name": "pipewire-media-session", "type": "RT_AV" }
+{ "name": "pw-jack", "type": "RT_AV" }
